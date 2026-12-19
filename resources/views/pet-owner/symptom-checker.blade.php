@@ -104,18 +104,25 @@
             @if (!empty($guidance['dataset_observations']))
                 <ul>
                     @foreach ($guidance['dataset_observations'] as $item)
-                        <li>{{ $item['display_symptom'] }}: observed in {{ number_format($item['breed_frequency_percent'], 2) }}% of similar {{ $guidance['breed'] ?: $guidance['species'] }} records</li>
+                        <li>
+                            @if ($item['known_for_breed'])
+                                {{ $item['display_symptom'] }}: {{ number_format($item['breed_frequency_percent'], 1) }}% ({{ $item['breed_symptom_count'] }} of {{ $item['breed_sample_size'] }} {{ $guidance['breed'] ?: $guidance['species'] }} records listed this symptom)
+                            @else
+                                {{ $item['display_symptom'] }}: breed-specific records are unavailable; {{ number_format($item['overall_frequency_percent'], 1) }}% of all dataset records listed this symptom
+                            @endif
+                        </li>
                     @endforeach
                 </ul>
             @else
                 <p>No matching symptom observations were found in the supplied dataset.</p>
             @endif
+            <p style="color: #667085;">These percentages describe how often a symptom appeared in the dataset records. They are not the chance your pet has an illness, a risk score, or a diagnosis; record counts and dataset coverage affect how representative they are.</p>
         </div>
 
         <div class="card">
             <h2>Educational pet-care guidance</h2>
             <div style="white-space: pre-line;">{{ $guidance['guidance'] }}</div>
-            <p style="color: #667085;">Dataset frequencies describe past records; they cannot diagnose an individual pet.</p>
+            <p style="color: #667085;">This information is educational and cannot replace advice from a veterinarian.</p>
         </div>
     @endif
 @endsection

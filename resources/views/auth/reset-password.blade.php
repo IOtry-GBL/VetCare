@@ -12,7 +12,14 @@
         p { color: #5f6f7d; }
         label { display: block; margin: 1rem 0 .45rem; font-weight: 700; }
         input { width: 100%; min-height: 48px; box-sizing: border-box; padding: .75rem .9rem; border: 1px solid rgba(23,49,61,.2); border-radius: .8rem; }
-        button { width: 100%; min-height: 48px; margin-top: 1.25rem; border: 0; border-radius: .8rem; background: linear-gradient(135deg, #0f8b8d, #0d6475); color: #fff; font-weight: 700; cursor: pointer; }
+        .password-field { position: relative; }
+        .password-field input { padding-right: 4.75rem; }
+        .password-toggle { position: absolute; right: .65rem; top: 50%; transform: translateY(-50%); width: 2.25rem; height: 2.25rem; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: #0d6475; cursor: pointer; }
+        .password-toggle svg { width: 1.25rem; height: 1.25rem; }
+        .password-toggle .eye-open, .password-toggle.is-visible .eye-closed { display: none !important; }
+        .password-toggle .eye-closed, .password-toggle.is-visible .eye-open { display: block !important; }
+        .password-toggle [hidden] { display: none !important; }
+        button[type="submit"] { width: 100%; min-height: 48px; margin-top: 1.25rem; border: 0; border-radius: .8rem; background: linear-gradient(135deg, #0f8b8d, #0d6475); color: #fff; font-weight: 700; cursor: pointer; }
         .error { margin: 1rem 0; padding: .8rem; border-radius: .7rem; background: #fcebea; color: #8f322e; }
         a { display: block; margin-top: 1rem; color: #0d6475; font-weight: 700; text-align: center; text-decoration: none; }
     </style>
@@ -38,15 +45,41 @@
             <input id="email" name="email" type="email" value="{{ old('email', $email) }}" autocomplete="email" required>
 
             <label for="password">New Password</label>
-            <input id="password" name="password" type="password" autocomplete="new-password" required>
+            <div class="password-field">
+                <input id="password" name="password" type="password" autocomplete="new-password" required>
+                <button type="button" class="password-toggle" data-password-toggle="password" aria-controls="password" aria-label="Show password" title="Show password"><svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"></path><circle cx="12" cy="12" r="2.5"></circle></svg><svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.1 2.8"></path><path d="M6.6 6.6C4 8.4 2.5 12 2.5 12s3.5 6 9.5 6c1.2 0 2.3-.2 3.3-.6"></path></svg></button>
+            </div>
 
             <label for="password_confirmation">Confirm New Password</label>
-            <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
+            <div class="password-field">
+                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
+                <button type="button" class="password-toggle" data-password-toggle="password_confirmation" aria-controls="password_confirmation" aria-label="Show password" title="Show password"><svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"></path><circle cx="12" cy="12" r="2.5"></circle></svg><svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.1 2.8"></path><path d="M6.6 6.6C4 8.4 2.5 12 2.5 12s3.5 6 9.5 6c1.2 0 2.3-.2 3.3-.6"></path></svg></button>
+            </div>
 
             <button type="submit">Reset Password</button>
         </form>
 
         <a href="{{ route('login') }}">Back to Login</a>
     </main>
+    <script>
+        document.querySelectorAll('[data-password-toggle] svg').forEach((icon) => {
+            icon.removeAttribute('hidden');
+        });
+
+        document.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-password-toggle]');
+            if (!button) {
+                return;
+            }
+
+            const input = document.getElementById(button.dataset.passwordToggle);
+            const willBeVisible = input.type === 'password';
+            input.type = willBeVisible ? 'text' : 'password';
+            button.classList.toggle('is-visible', willBeVisible);
+            button.setAttribute('aria-pressed', String(willBeVisible));
+            button.setAttribute('aria-label', willBeVisible ? 'Hide password' : 'Show password');
+            button.title = willBeVisible ? 'Hide password' : 'Show password';
+        });
+    </script>
 </body>
 </html>

@@ -694,6 +694,56 @@
             box-shadow: 0 0 0 4px rgba(15, 139, 141, 0.12);
         }
 
+        .password-field {
+            position: relative;
+        }
+
+        .password-field .field-control,
+        .password-field input {
+            padding-right: 4.75rem !important;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 0.65rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 2.25rem;
+            height: 2.25rem;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--shell-accent-deep);
+            cursor: pointer;
+        }
+
+        .password-toggle:focus-visible {
+            outline: 3px solid rgba(15, 139, 141, 0.35);
+            outline-offset: 2px;
+            border-radius: 0.5rem;
+        }
+
+        .password-toggle svg {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        .password-toggle .eye-open,
+        .password-toggle.is-visible .eye-closed {
+            display: none !important;
+        }
+
+        .password-toggle .eye-closed,
+        .password-toggle.is-visible .eye-open {
+            display: block !important;
+        }
+
+        .password-toggle [hidden] {
+            display: none !important;
+        }
+
         .field-error {
             color: var(--shell-danger);
             font-size: 0.84rem;
@@ -1546,6 +1596,25 @@
             event.preventDefault();
             window.location.assign(@json(route('pet-owner.symptom-checker')));
         }
+
+        document.querySelectorAll('[data-password-toggle] svg').forEach((icon) => {
+            icon.removeAttribute('hidden');
+        });
+
+        document.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-password-toggle]');
+            if (!button) {
+                return;
+            }
+
+            const input = document.getElementById(button.dataset.passwordToggle);
+            const willBeVisible = input.type === 'password';
+            input.type = willBeVisible ? 'text' : 'password';
+            button.classList.toggle('is-visible', willBeVisible);
+            button.setAttribute('aria-pressed', String(willBeVisible));
+            button.setAttribute('aria-label', willBeVisible ? 'Hide password' : 'Show password');
+            button.title = willBeVisible ? 'Hide password' : 'Show password';
+        });
     </script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {

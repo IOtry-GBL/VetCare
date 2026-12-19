@@ -150,7 +150,10 @@ class AiPetCareService
                 'breed_frequency_percent' => $breedPercent,
                 'overall_frequency_percent' => $overallPercent,
                 'known_for_breed' => $knownForBreed,
+                'breed_symptom_count' => $breedSymptomCount,
                 'breed_sample_size' => $breedTotal,
+                'overall_symptom_count' => $overallSymptomCount,
+                'overall_sample_size' => $totalRows,
             ];
         }
 
@@ -168,9 +171,22 @@ class AiPetCareService
             $lines = [];
             foreach ($frequencyRows as $item) {
                 if ($item['known_for_breed']) {
-                    $lines[] = sprintf("- %s: observed in %.1f%% of %d %s records in the dataset", $item['display_symptom'], $item['breed_frequency_percent'], $item['breed_sample_size'], $breed);
+                    $lines[] = sprintf(
+                        "- %s: %.1f%% means %d of %d %s records in this dataset listed this symptom",
+                        $item['display_symptom'],
+                        $item['breed_frequency_percent'],
+                        $item['breed_symptom_count'],
+                        $item['breed_sample_size'],
+                        $breed
+                    );
                 } else {
-                    $lines[] = sprintf("- %s: no records for this breed in the dataset; overall dataset frequency %.1f%%", $item['display_symptom'], $item['overall_frequency_percent']);
+                    $lines[] = sprintf(
+                        "- %s: no records for this breed in the dataset; overall, %d of %d records (%.1f%%) listed this symptom",
+                        $item['display_symptom'],
+                        $item['overall_symptom_count'],
+                        $item['overall_sample_size'],
+                        $item['overall_frequency_percent']
+                    );
                 }
             }
             $observationsText = implode("\n", $lines);
@@ -189,15 +205,14 @@ class AiPetCareService
             "Reported symptoms:\n{$symptomsText}\n\n" .
             "Dataset observations:\n{$observationsText}\n\n" .
             "Instruction:\n" .
-            "Provide educational pet-care guidance based on the provided\n" .
-            "breed, species, age, weight, symptoms, and dataset observations.\n" .
-            "Do not diagnose diseases.\n" .
-            "Do not prescribe medication.\n" .
-            "Recommend veterinary consultation when appropriate.\n" .
-            "Explain that dataset frequencies are descriptive and cannot diagnose an individual pet.\n" .
-            "Keep the guidance concise, practical, and free of greetings or role-play.\n" .
-            "Do not invent or change any dataset percentages.\n" .
-            "Limit your response to 120 words.";
+            "Give practical educational pet-care guidance using only the supplied details.\n" .
+            "Explain that each percentage is the fraction of dataset records listing the symptom, not this pet's probability of illness, a risk score, or a diagnosis.\n" .
+            "Do not diagnose, name a suspected disease, infer a cause, or prescribe medication.\n" .
+            "Use two short sections: 'What the percentage means' and 'What you can do'.\n" .
+            "In the first, accurately explain the supplied counts and note when breed-specific records are unavailable.\n" .
+            "In the second, give specific, calm steps to monitor the reported symptoms and say when to contact a veterinarian; mention urgent care only for clearly urgent signs.\n" .
+            "Do not invent symptoms, percentages, counts, or clinical facts. Do not use alarmist language.\n" .
+            "Be clear, warm, and useful; skip greetings and role-play. Limit your response to 180 words.";
 
         try {
             $response = Http::withHeaders([
@@ -205,10 +220,10 @@ class AiPetCareService
                 'Content-Type' => 'application/json',
             ])->timeout(30)->post('https://api.groq.com/openai/v1/chat/completions', [
                 'model' => $model,
-                'temperature' => 0.2,
-                'max_tokens' => 300,
+                'temperature' => 0.4,
+                'max_tokens' => 450,
                 'messages' => [
-                    ['role' => 'system', 'content' => 'You are a helpful assistant providing educational pet care guidance.'],
+                    ['role' => 'system', 'content' => 'You provide clear, practical educational pet-care guidance, never diagnoses. Follow the requested sections and use only the supplied facts.'],
                     ['role' => 'user', 'content' => $prompt],
                 ],
             ]);

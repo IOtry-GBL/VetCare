@@ -86,7 +86,10 @@
             <div class="form-grid">
                 <div class="field">
                     <label class="field-label" for="password">New Password</label>
-                    <input id="password" name="password" type="password" class="field-control" placeholder="Leave blank to keep your current password">
+                    <div class="password-field">
+                        <input id="password" name="password" type="password" class="field-control" autocomplete="new-password" placeholder="Leave blank to keep your current password">
+                        <button type="button" class="password-toggle" data-password-toggle="password" aria-controls="password" aria-label="Show password" title="Show password"><svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"></path><circle cx="12" cy="12" r="2.5"></circle></svg><svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.1 2.8"></path><path d="M6.6 6.6C4 8.4 2.5 12 2.5 12s3.5 6 9.5 6c1.2 0 2.3-.2 3.3-.6"></path></svg></button>
+                    </div>
                     @error('password')
                         <p class="field-error">{{ $message }}</p>
                     @enderror
@@ -94,7 +97,10 @@
 
                 <div class="field">
                     <label class="field-label" for="password_confirmation">Confirm New Password</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" class="field-control" placeholder="Repeat the new password">
+                    <div class="password-field">
+                        <input id="password_confirmation" name="password_confirmation" type="password" class="field-control" autocomplete="new-password" placeholder="Repeat the new password">
+                        <button type="button" class="password-toggle" data-password-toggle="password_confirmation" aria-controls="password_confirmation" aria-label="Show password" title="Show password"><svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"></path><circle cx="12" cy="12" r="2.5"></circle></svg><svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.1 2.8"></path><path d="M6.6 6.6C4 8.4 2.5 12 2.5 12s3.5 6 9.5 6c1.2 0 2.3-.2 3.3-.6"></path></svg></button>
+                    </div>
                 </div>
             </div>
 

@@ -80,6 +80,9 @@ test('pet owner can request guidance for an owned pet using its saved profile', 
         ->assertSee('Coco')
         ->assertSee('Species:')
         ->assertSee('Reported symptoms')
+        ->assertSee('These percentages describe how often a symptom appeared in the dataset records.')
+        ->assertSee('They are not the chance your pet has an illness')
+        ->assertSee('Poodle records listed this symptom')
         ->assertSee('Educational pet-care guidance')
         ->assertSee('Monitor symptoms and contact a veterinarian');
 
@@ -87,7 +90,39 @@ test('pet owner can request guidance for an owned pet using its saved profile', 
         $request->url() === 'https://api.groq.com/openai/v1/chat/completions'
         && $request['model'] === 'test-model'
         && $request['messages'][1]['content'] !== ''
+        && str_contains($request['messages'][1]['content'], 'fraction of dataset records listing the symptom')
+        && str_contains($request['messages'][1]['content'], 'What you can do')
+        && str_contains($request['messages'][1]['content'], 'not this pet\'s probability of illness')
     );
+});
+
+test('pet owner sees overall dataset context when breed records are unavailable', function () {
+    $owner = User::factory()->create(['role' => 'Pet Owner']);
+    $pet = Pet::factory()->create([
+        'user_id' => $owner->user_id,
+        'species' => 'Dog',
+        'breed' => 'Unlisted Breed',
+    ]);
+
+    config([
+        'services.groq.key' => 'test-key',
+        'services.groq.model' => 'test-model',
+    ]);
+    Http::fake([
+        'api.groq.com/openai/v1/chat/completions' => Http::response([
+            'choices' => [['message' => ['content' => 'Track the symptom and contact a veterinarian if it persists.']]],
+        ]),
+    ]);
+
+    $this->actingAs($owner)
+        ->post(route('pet-owner.symptom-checker.submit'), [
+            'pet_id' => $pet->pet_id,
+            'symptoms' => ['vomiting'],
+        ])
+        ->assertOk()
+        ->assertSee('breed-specific records are unavailable')
+        ->assertSee('% of all dataset records listed this symptom')
+        ->assertDontSee('observed in 0.0%');
 });
 
 test('pet owner cannot request guidance for another owners pet', function () {
